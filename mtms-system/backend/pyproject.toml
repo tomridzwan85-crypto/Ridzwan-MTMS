@@ -1,0 +1,5 @@
+[project]
+name = "mtms-backend"
+version = "1.0.0"
+description = "MTMS KKM SQLite3 Backend"
+requires-python = ">=3.10"

@@ -1,0 +1,8 @@
+{
+  "name": "Remix MTMS — Sistem Pengurusan Rawatan Methadone (KKM)",
+  "description": "Sistem Pengurusan Rawatan Methadone (MTMS) berpandukan SOP KKM Edisi ke-2 (Mei 2016) \u0026 Akta Racun 1952 — Pendispensan DOT, DBB, Lejar Psikotropik, Saringan \u0026 Makmal serta Reten Bulanan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

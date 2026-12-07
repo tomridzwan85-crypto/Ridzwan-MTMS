@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "serverRevision": 13,
+  "lastSyncedAt": "2026-12-06T04:59:08.846Z",
+  "facilitySettings": {
+    "facilityName": "Klinik Kesihatan Bandar Melaka",
+    "facilityCode": "KKM-MLK-001",
+    "address": "Jalan Tun Sri Lanang, 75100 Melaka",
+    "phone": "06-282 1400",
+    "pkdName": "Pejabat Kesihatan Daerah Melaka Tengah",
+    "jknName": "Jabatan Kesihatan Negeri Melaka",
+    "updatedAt": "2026-12-05T15:31:07.236Z"
+  },
+  "sopConfig": {
+    "prescriptionValidityDays": 90,
+    "ekgThresholdMg": 100,
+    "maxWeeklyTitrationMg": 20,
+    "minDotDilutionMl": 30,
+    "methadoneStrengthMgPerMl": 5,
+    "lftUpperBounds": {
+      "alt": 40,
+      "ast": 40,
+      "alp": 120,
+      "totalBilirubin": 21
+    },
+    "updatedAt": "2026-12-05T15:31:07.236Z"
+  },
+  "users": [
+    {
+      "id": "usr_admin_primary",
+      "username": "admin",
+      "fullName": "Pentadbir Sistem MTMS",
+      "role": "Admin",
+      "mmcOrRegistrationNo": "KKM-ADMIN-001",
+      "passwordHash": "scrypt:5a24a7998e356ddc2935d292af59f69a:a4ba77fe78ab9b49c8cb592af70f541893062757f39492aa9a4cd709e6fc5b432aed1a77481f23b4b1f79da12162de04fae2deec18b455d173f4d9d3dc267c41",
+      "active": true,
+      "createdAt": "2026-12-05T15:31:07.236Z",
+      "updatedAt": "2026-12-05T16:01:54.366Z",
+      "lastLoginAt": "2026-12-06T04:59:08.846Z",
+      "credentialsLocked": true
+    }
+  ],
+  "staffAccountRequests": [],
+  "patients": [],
+  "dispensingRecords": [],
+  "psychotropicLedger": [
+    {
+      "id": "ldg_opening_seed",
+      "entryType": "MASUK",
+      "entryDate": "2026-12-05",
+      "entryTime": "15:31",
+      "volumeMl": 2000,
+      "strengthMg": 10000,
+      "balanceAfterMl": 2000,
+      "referenceNo": "BAKI-AWAL-2026",
+      "batchNo": "KKM-2026-MTD01",
+      "expiryDate": "2027-12-31",
+      "recordedBy": "Pentadbir Sistem MTMS",
+      "notes": "Baki pembukaan stok sirap Methadone HCl 5mg/ml (Lampiran 22).",
+      "createdAt": "2026-12-05T15:31:07.236Z"
+    }
+  ],
+  "psychotropicIndents": [],
+  "dailyReconciliations": [],
+  "urineTests": [],
+  "labScreenings": [],
+  "ekgRecords": [],
+  "clinicalAssessments": [],
+  "incidentReports": [],
+  "officialDocumentLogs": [],
+  "monthlyRetenSubmissions": [],
+  "adminReferrals": [],
+  "auditLogs": [
+    {
+      "id": "aud_mxbdg9f2_6362ff",
+      "timestamp": "2026-12-06T04:59:08.846Z",
+      "userId": "usr_admin_primary",
+      "userName": "Pentadbir Sistem MTMS",
+      "role": "Admin",
+      "action": "LOG_MASUK_PELAYAN",
+      "module": "Auth",
+      "details": "Pentadbir Sistem MTMS (Admin) log masuk melalui sesi pelayan berpusat."
+    },
+    {
+      "id": "aud_mxalu28s_ec9d61",
+      "timestamp": "2026-12-05T16:06:03.484Z",
+      "userId": "usr_admin_primary",
+      "userName": "Pentadbir Sistem MTMS",
+      "role": "Admin",
+      "action": "LOG_MASUK_PELAYAN",
+      "module": "Auth",
+      "details": "Pentadbir Sistem MTMS (Admin) log masuk melalui sesi pelayan berpusat."
+    },
+    {
+      "id": "aud_mxalto2b_d8c893",
+      "timestamp": "2026-12-05T16:05:45.107Z",
+      "userId": "usr_admin_primary",
+      "userName": "Pentadbir Sistem MTMS",
+      "role": "Admin",
+      "action": "LOG_MASUK_PELAYAN",
+      "module": "Auth",
+      "details": "Pentadbir Sistem MTMS (Admin) log masuk melalui sesi pelayan berpusat."
+    },
+    {
+      "id": "aud_mxalsan3_285a34",
+      "timestamp": "2026-12-05T16:04:41.054Z",
+      "userId": "usr_admin_primary",
+      "userName": "Pentadbir Sistem MTMS",
+      "role": "Admin",
+      "action": "LOG_MASUK_PELAYAN",
+      "module": "Auth",
+      "details": "Pentadbir Sistem MTMS (Admin) log masuk melalui sesi pelayan berpusat."
+    },
+    {
+      "id": "aud_mxaloq0u",
+      "timestamp": "2026-12-05T16:01:54.366Z",
+      "userId": "system",
+      "userName": "Pelayan MTMS",
+      "role": "Sistem",
+      "action": "RESET_KREDENSIAL_ADMIN_KEKAL",
+      "module": "Auth",
+      "details": "Username dan kata laluan akaun Admin utama (admin) telah ditetapkan semula dan dikunci secara kekal."
+    },
+    {
+      "id": "aud_mxakt24v",
+      "timestamp": "2026-12-05T15:37:17.071Z",
+      "userId": "usr_admin_primary",
+      "userName": "Pentadbir Sistem MTMS",
+      "role": "Admin",
+      "action": "LOG_KELUAR",
+      "module": "Auth",
+      "details": "Pentadbir Sistem MTMS telah log keluar daripada sistem."
+    },
+    {
+      "id": "aud_mxaksoot_ritr7z",
+      "timestamp": "2026-12-05T15:36:59.645Z",
+      "userId": "usr_admin_primary",
+      "userName": "Pentadbir Sistem MTMS",
+      "role": "Admin",
+      "action": "KEMASKINI_PENGGUNA",
+      "module": "Tetapan",
+      "details": "Profil staf dikemaskini: Pentadbir Sistem MTMS (admin · Admin · Aktif) + Kata laluan ditetapkan semula."
+    },
+    {
+      "id": "aud_mxakrq1a_z7lfif",
+      "timestamp": "2026-12-05T15:36:14.734Z",
+      "userId": "usr_admin_primary",
+      "userName": "Pentadbir Sistem MTMS",
+      "role": "Admin",
+      "action": "EKSPORT_SANDARAN_JSON",
+      "module": "Sistem",
+      "details": "Sandaran pangkalan data JSON dieksport (0 pesakit, 0 rekod pendispensan)."
+    },
+    {
+      "id": "aud_mxakrkay_6b8ef2",
+      "timestamp": "2026-12-05T15:36:07.306Z",
+      "userId": "usr_admin_primary",
+      "userName": "Pentadbir Sistem MTMS",
+      "role": "Admin",
+      "action": "PULIH_SANDARAN_PELAYAN",
+      "module": "Sistem",
+      "details": "Pangkalan data dipulihkan daripada snapshot pelayan: mtms-auto-2026-12-05.json."
+    },
+    {
+      "id": "aud_mxakqlp5_0466b5",
+      "timestamp": "2026-12-05T15:35:22.457Z",
+      "userId": "usr_admin_primary",
+      "userName": "Pentadbir Sistem MTMS",
+      "role": "Admin",
+      "action": "LOG_MASUK_PELAYAN",
+      "module": "Auth",
+      "details": "Pentadbir Sistem MTMS (Admin) log masuk melalui sesi pelayan berpusat."
+    },
+    {
+      "id": "aud_mxakl4ro_25ac5e",
+      "timestamp": "2026-12-05T15:31:07.236Z",
+      "userId": "system",
+      "userName": "Pelayan MTMS",
+      "role": "Sistem",
+      "action": "INISIALISASI_PELAYAN_BERPUSAT",
+      "module": "Sistem",
+      "details": "Pangkalan data berpusat MTMS dimulakan dengan penyegerakan pelbagai kaunter & baki pembukaan lejar 2,000 ml."
+    }
+  ]
+}

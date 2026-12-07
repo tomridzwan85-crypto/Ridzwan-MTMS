@@ -1,0 +1,9 @@
+{
+  "name": "MTMS — Sistem Pengurusan Rawatan Methadone (KKM)",
+  "short_name": "MTMS KKM",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0F766E",
+  "description": "Sistem Pengurusan Rawatan Methadone berpandukan SOP KKM Edisi ke-2 & Akta Racun 1952"
+}
