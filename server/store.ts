@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import JSZip from 'jszip';
 import {
   DEFAULT_FACILITY_SETTINGS,
   DEFAULT_SOP_CONFIG,
@@ -1257,7 +1258,7 @@ export interface ServerBackupInfo {
   filename: string;
   sizeBytes: number;
   createdAt: string;
-  format: 'sqlite' | 'json';
+  format: 'sqlite' | 'json' | 'zip';
 }
 
 export async function listServerBackups(): Promise<ServerBackupInfo[]> {
@@ -1276,7 +1277,8 @@ export async function listServerBackups(): Promise<ServerBackupInfo[]> {
       (f.endsWith('.db') ||
         f.endsWith('.sqlite') ||
         f.endsWith('.sqlite3') ||
-        f.endsWith('.json')),
+        f.endsWith('.json') ||
+        f.endsWith('.zip')),
   );
   const results: ServerBackupInfo[] = [];
   for (const filename of files) {
@@ -1287,7 +1289,11 @@ export async function listServerBackups(): Promise<ServerBackupInfo[]> {
       filename,
       sizeBytes: stat.size,
       createdAt: stat.mtime.toISOString(),
-      format: filename.endsWith('.json') ? 'json' : 'sqlite',
+      format: filename.endsWith('.json')
+        ? 'json'
+        : filename.endsWith('.zip')
+        ? 'zip'
+        : 'sqlite',
     });
   }
   return results.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -1431,12 +1437,17 @@ export async function restoreServerBackupByName(
   return withServerLock(async () => {
     const backupsDir = getBackupsDir();
     const cleanName = path.basename(filename);
-    if (!/^[a-zA-Z0-9._-]+\.(db|sqlite|sqlite3|json)$/.test(cleanName)) {
+    if (!/^[a-zA-Z0-9._-]+\.(db|sqlite|sqlite3|json|zip)$/.test(cleanName)) {
       throw new Error('Format nama fail sandaran tidak sah.');
     }
     const resolved = path.resolve(backupsDir, cleanName);
     if (!resolved.startsWith(backupsDir + path.sep)) {
       throw new Error('Laluan fail sandaran tidak dibenarkan.');
+    }
+
+    if (cleanName.endsWith('.zip')) {
+      const zipBuf = await fs.readFile(resolved);
+      return restoreDatabaseFromZipBuffer(zipBuf, session, cleanName);
     }
 
     const parsed = cleanName.endsWith('.json')
@@ -1524,7 +1535,7 @@ export async function readServerBackupFileForDownload(
   await ensureDirectories();
   const backupsDir = getBackupsDir();
   const cleanName = path.basename(filename);
-  if (!/^[a-zA-Z0-9._-]+\.(db|sqlite|sqlite3|json)$/.test(cleanName)) {
+  if (!/^[a-zA-Z0-9._-]+\.(db|sqlite|sqlite3|json|zip)$/.test(cleanName)) {
     throw new Error('Format nama fail sandaran tidak sah.');
   }
   const resolved = path.resolve(backupsDir, cleanName);
@@ -1541,6 +1552,8 @@ export async function readServerBackupFileForDownload(
   const sha256 = crypto.createHash('sha256').update(buffer).digest('hex');
   const contentType = cleanName.endsWith('.json')
     ? 'application/json; charset=utf-8'
+    : cleanName.endsWith('.zip')
+    ? 'application/zip'
     : 'application/x-sqlite3';
 
   return {
@@ -1576,3 +1589,244 @@ export async function restoreSqliteDatabaseFromBuffer(
     return persisted;
   });
 }
+
+export async function exportSqliteZipBuffer(
+  session?: AuthSession,
+): Promise<{
+  buffer: Buffer;
+  filename: string;
+  sha256: string;
+  db: MtmsDatabase;
+  stats: {
+    sqliteSizeBytes: number;
+    patientsCount: number;
+    dispensingCount: number;
+    ledgerCount: number;
+    auditLogCount: number;
+  };
+}> {
+  return withServerLock(async () => {
+    await ensureDirectories();
+    const stamp = new Date()
+      .toISOString()
+      .replace(/[:.]/g, '-')
+      .slice(0, 19);
+    const zipFilename = `mtms-database-backup-${stamp}.zip`;
+    const innerDbFilename = `mtms-clinic-snapshot-${stamp}.db`;
+
+    const currentDb = await readServerDb();
+    const updatedDb = session
+      ? await writeServerDb({
+          ...currentDb,
+          serverRevision: (currentDb.serverRevision || 1) + 1,
+          auditLogs: [
+            {
+              id: createServerId('aud'),
+              timestamp: new Date().toISOString(),
+              userId: session.userId,
+              userName: session.fullName,
+              role: session.role,
+              action: 'EKSPORT_SANDARAN_ZIP',
+              module: 'Sistem' as const,
+              details: `Snapshot SQLite3 & arkib zip pemulihan bencana (${zipFilename}) dimuat turun oleh ${session.fullName}.`,
+            },
+            ...currentDb.auditLogs,
+          ].slice(0, 2000),
+        })
+      : currentDb;
+
+    const sqliteBuffer = await exportSqliteBinaryBuffer(
+      createInitialServerDb,
+      LEGACY_JSON_DB_PATH,
+    );
+    const sqliteSha256 = crypto
+      .createHash('sha256')
+      .update(sqliteBuffer)
+      .digest('hex');
+
+    const metadata = {
+      system: 'MTMS — Sistem Pengurusan Rawatan Methadone (KKM)',
+      sopEdition:
+        'SOP Rawatan Methadone Edisi ke-2 (Mei 2016) & Akta Racun 1952',
+      format: 'MTMS_SQLITE_ZIP_SNAPSHOT',
+      version: updatedDb.version || 1,
+      serverRevision: updatedDb.serverRevision || 1,
+      createdAt: new Date().toISOString(),
+      exportedBy: session
+        ? `${session.fullName} (${session.role})`
+        : 'Pentadbir Sistem MTMS',
+      facility: {
+        facilityName:
+          updatedDb.facilitySettings?.facilityName || 'Klinik Kesihatan KKM',
+        facilityCode: updatedDb.facilitySettings?.facilityCode || 'KKM-001',
+        address: updatedDb.facilitySettings?.address || '',
+        phone: updatedDb.facilitySettings?.phone || '',
+        email: updatedDb.facilitySettings?.email || '',
+        headOfFacility: updatedDb.facilitySettings?.headOfFacility || '',
+      },
+      sqliteChecksumSha256: sqliteSha256,
+      sqliteFilename: innerDbFilename,
+      sqliteSizeBytes: sqliteBuffer.length,
+      recordsSummary: {
+        patients: updatedDb.patients.length,
+        dispensingRecords: updatedDb.dispensingRecords.length,
+        psychotropicLedgerEntries: updatedDb.psychotropicLedger.length,
+        urineTests: updatedDb.urineTests.length,
+        labScreenings: updatedDb.labScreenings.length,
+        ekgRecords: updatedDb.ekgRecords.length,
+        clinicalAssessments: updatedDb.clinicalAssessments.length,
+        incidentReports: updatedDb.incidentReports.length,
+        staffUsers: updatedDb.users.length,
+        auditLogs: updatedDb.auditLogs.length,
+      },
+    };
+
+    const readmeText = `================================================================================
+PANDUAN PEMULIHAN BENCANA PANGKALAN DATA MTMS (KKM)
+Sistem Pengurusan Rawatan Methadone — Akta Racun 1952 & SOP Edisi ke-2
+================================================================================
+
+Tarikh Sandaran    : ${metadata.createdAt}
+Fasiliti Kesihatan : ${metadata.facility.facilityName} (${metadata.facility.facilityCode})
+Pegawai Pengeksport: ${metadata.exportedBy}
+Checksum SHA-256   : ${sqliteSha256}
+Fail Pangkalan Data: ${innerDbFilename} (${(sqliteBuffer.length / 1024).toFixed(1)} KB)
+
+KANDUNGAN ARKIB SANDARAN ZIP INI:
+1. ${innerDbFilename}
+   Fail pangkalan data SQLite3 utama (skema penuh, mod transaksi WAL) yang sedia dipulihkan.
+2. backup-metadata.json
+   Ringkasan integriti, rekod klinikal, fasiliti dan cap waktu sandaran rasmi.
+3. mtms-database-export.json
+   Salinan data sandaran dalam format JSON terbuka untuk arkib sekunder luar talian.
+4. PANDUAN_PEMULIHAN_BENCANA.txt
+   Panduan prosedur kecemasan ini.
+
+PROSEDUR PEMULIHAN PANGKALAN DATA (DISASTER RECOVERY):
+
+KAEDAH A: Melalui Antaramuka MTMS (Disyorkan & Paling Pantas)
+1. Buka aplikasi MTMS di kaunter atau pelayan utama.
+2. Log masuk sebagai pentadbir (Admin).
+3. Navigasi ke: Tetapan Sistem -> Database Backup & Recovery.
+4. Pada bahagian "Pemulihan Pangkalan Data", klik butang "Pulih Dari Arkib .zip / Fail .db".
+5. Pilih fail zip "${zipFilename}" ini.
+6. Sahkan tindakan pada tetingkap pengesahan integriti.
+7. Sistem akan mengekstrak fail SQLite3, mengesahkan integriti data, dan menyegerakkan semua kaunter secara serentak.
+
+KAEDAH B: Pemulihan Manual Luar Talian (Terminal / Fail Sistem Kaunter)
+1. Hentikan pelayan sekiranya sedang beroperasi (tekan Ctrl + C di terminal).
+2. Ekstrak fail "${innerDbFilename}" daripada fail zip ini.
+3. Salin fail tersebut dan namakannya semula sebagai "mtms-clinic.db" di folder aplikasi.
+4. Mulakan semula pelayan:
+     npm run dev
+5. Buka pelayar web di http://localhost:3000 dan semak rekod pesakit serta lejar.
+
+PENTING:
+- Simpan fail arkib zip ini ke dalam storan luaran selamat (pendrive klinik berasingan atau pemacu luar talian).
+- Berpandukan Akta Racun 1952, rekod buku lejar psikotropik (Lampiran 22) wajib disimpan sekurang-kurangnya 2 tahun.
+================================================================================
+`;
+
+    const zip = new JSZip();
+    zip.file(innerDbFilename, sqliteBuffer);
+    zip.file('backup-metadata.json', JSON.stringify(metadata, null, 2));
+    zip.file(
+      'mtms-database-export.json',
+      JSON.stringify(sanitizeDbForClient(updatedDb), null, 2),
+    );
+    zip.file('PANDUAN_PEMULIHAN_BENCANA.txt', readmeText);
+
+    const zipBuffer = await zip.generateAsync({
+      type: 'nodebuffer',
+      compression: 'DEFLATE',
+      compressionOptions: { level: 9 },
+    });
+
+    const zipSha256 = crypto
+      .createHash('sha256')
+      .update(zipBuffer)
+      .digest('hex');
+
+    // Also persist a snapshot copy into data/backups/ so it appears in the server snapshots list!
+    try {
+      const backupsDir = getBackupsDir();
+      const serverSnapPath = path.resolve(backupsDir, zipFilename);
+      await fs.writeFile(serverSnapPath, zipBuffer);
+    } catch {
+      // ignore
+    }
+
+    return {
+      buffer: zipBuffer,
+      filename: zipFilename,
+      sha256: zipSha256,
+      db: updatedDb,
+      stats: {
+        sqliteSizeBytes: sqliteBuffer.length,
+        patientsCount: updatedDb.patients.length,
+        dispensingCount: updatedDb.dispensingRecords.length,
+        ledgerCount: updatedDb.psychotropicLedger.length,
+        auditLogCount: updatedDb.auditLogs.length,
+      },
+    };
+  });
+}
+
+export async function restoreDatabaseFromZipBuffer(
+  zipBuf: Buffer,
+  session: AuthSession,
+  zipFilename = 'uploaded-backup.zip',
+): Promise<MtmsDatabase> {
+  const zip = await JSZip.loadAsync(zipBuf);
+
+  // 1. Check for .db or .sqlite or .sqlite3 file in the archive
+  const dbFileName = Object.keys(zip.files).find(
+    (name) => /\.(db|sqlite|sqlite3)$/i.test(name) && !zip.files[name].dir,
+  );
+
+  if (dbFileName) {
+    const dbBuf = await zip.files[dbFileName].async('nodebuffer');
+    const restoredDb = await restoreSqliteDatabaseFromBuffer(
+      dbBuf,
+      session,
+      dbFileName,
+    );
+    return restoredDb;
+  }
+
+  // 2. Check for fallback json database file
+  const jsonFileName = Object.keys(zip.files).find(
+    (name) =>
+      (name === 'mtms-database-export.json' ||
+        name === 'mtms-plaintext-export.json' ||
+        name.endsWith('.json')) &&
+      name !== 'backup-metadata.json' &&
+      !zip.files[name].dir,
+  );
+
+  if (jsonFileName) {
+    const jsonStr = await zip.files[jsonFileName].async('string');
+    const parsed = JSON.parse(jsonStr) as MtmsDatabase;
+    return withServerLock(async () => {
+      const current = await readServerDb();
+      const restored = mergeRestoredDatabaseWithLiveAdmin(
+        parsed,
+        current,
+        session,
+        `arkib zip (${path.basename(zipFilename)})`,
+      );
+      const persisted = await writeServerDb(restored);
+      revokeOtherUsersAuthSessionsSqlite(
+        session.userId,
+        createInitialServerDb,
+        LEGACY_JSON_DB_PATH,
+      );
+      return persisted;
+    });
+  }
+
+  throw new Error(
+    'Arkib zip tidak mengandungi fail pangkalan data (.db atau .json) yang sah.',
+  );
+}
+

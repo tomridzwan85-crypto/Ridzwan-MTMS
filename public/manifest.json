@@ -1,9 +1,33 @@
 {
+  "id": "/",
   "name": "MTMS — Sistem Pengurusan Rawatan Methadone (KKM)",
   "short_name": "MTMS KKM",
+  "description": "Sistem Pengurusan Rawatan Methadone berpandukan SOP KKM Edisi ke-2 & Akta Racun 1952",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#F8FAFC",
   "theme_color": "#0F766E",
-  "description": "Sistem Pengurusan Rawatan Methadone berpandukan SOP KKM Edisi ke-2 & Akta Racun 1952"
+  "categories": ["medical", "health", "productivity"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
 }

@@ -3,8 +3,15 @@ export interface FacilitySettings {
   facilityCode: string;
   address: string;
   phone: string;
+  email?: string;
   pkdName?: string;
   jknName?: string;
+  headOfFacility?: string;
+  supervisingPharmacist?: string;
+  supervisingMedicalOfficer?: string;
+  officialStampText?: string;
+  operatingHours?: string;
+  emergencyContact?: string;
   updatedAt: string;
 }
 

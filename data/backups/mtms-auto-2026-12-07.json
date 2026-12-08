@@ -1,14 +1,21 @@
 {
   "version": 1,
-  "serverRevision": 32,
-  "lastSyncedAt": "2026-12-07T16:34:29.146Z",
+  "serverRevision": 19,
+  "lastSyncedAt": "2026-12-07T17:24:09.927Z",
   "facilitySettings": {
     "facilityName": "Klinik Kesihatan Bandar Melaka",
     "facilityCode": "KKM-MLK-001",
     "address": "Jalan Tun Sri Lanang, 75100 Melaka",
     "phone": "06-282 1400",
+    "email": "kkbmelaka@moh.gov.my",
     "pkdName": "Pejabat Kesihatan Daerah Melaka Tengah",
     "jknName": "Jabatan Kesihatan Negeri Melaka",
+    "headOfFacility": "Dr. Noraini binti Mohd Daud (Pakar Perubatan Keluarga)",
+    "supervisingPharmacist": "Khairul Anwar bin Salleh (Pegawai Farmasi U44)",
+    "supervisingMedicalOfficer": "Dr. Ahmad Zikri bin Razak (Pegawai Perubatan UD52)",
+    "officialStampText": "KLINIK RAWATAN TERAPI GANTIAN METHADONE · KK BANDAR MELAKA",
+    "operatingHours": "Isnin – Ahad: 07:30 PG – 02:00 PTG (Termasuk Hari Kelepasan Am)",
+    "emergencyContact": "Pusat Racun Negara: 1-800-88-8099 / 04-657 0099",
     "updatedAt": "2026-12-05T15:31:07.236Z"
   },
   "sopConfig": {
@@ -35,8 +42,8 @@
       "passwordHash": "",
       "active": true,
       "createdAt": "2026-12-05T15:31:07.236Z",
-      "updatedAt": "2026-12-07T16:34:19.871Z",
-      "lastLoginAt": "2026-12-07T16:34:29.144Z",
+      "updatedAt": "2026-12-07T17:10:58.483Z",
+      "lastLoginAt": "2026-12-07T17:24:09.926Z",
       "credentialsLocked": true
     }
   ],
@@ -84,8 +91,8 @@
   "adminReferrals": [],
   "auditLogs": [
     {
-      "id": "aud_mxdhqbo8_dd97b7",
-      "timestamp": "2026-12-07T16:34:29.144Z",
+      "id": "aud_mxdji7nq_45310d",
+      "timestamp": "2026-12-07T17:24:09.926Z",
       "userId": "usr_admin_primary",
       "userName": "Pentadbir Sistem MTMS",
       "role": "Admin",
@@ -94,134 +101,14 @@
       "details": "Pentadbir Sistem MTMS (Admin) log masuk melalui sesi pelayan berpusat."
     },
     {
-      "id": "aud_mxdhq4jy_4b66b7",
-      "timestamp": "2026-12-07T16:34:19.871Z",
+      "id": "aud_mxdj190i_e73768",
+      "timestamp": "2026-12-07T17:10:58.483Z",
       "userId": "system",
       "userName": "Pelayan MTMS",
       "role": "Sistem",
       "action": "TETAP_SEMULA_ADMIN_KEKAL",
       "module": "Auth",
       "details": "Kata laluan dan akses penuh Pentadbir Utama (admin) ditetapkan semula mengikut polisi keselamatan kekal pelayan."
-    },
-    {
-      "id": "aud_mxdhnzvp_a7d0f6",
-      "timestamp": "2026-12-07T16:32:40.503Z",
-      "userId": "system",
-      "userName": "Pelayan MTMS",
-      "role": "Sistem",
-      "action": "TETAP_SEMULA_ADMIN_KEKAL",
-      "module": "Auth",
-      "details": "Kata laluan dan akses penuh Pentadbir Utama (admin) ditetapkan semula mengikut polisi keselamatan kekal pelayan."
-    },
-    {
-      "id": "aud_mxderc7z",
-      "timestamp": "2026-12-07T15:11:17.663Z",
-      "userId": "usr_admin_primary",
-      "userName": "Pentadbir Sistem MTMS",
-      "role": "Admin",
-      "action": "LOG_KELUAR",
-      "module": "Auth",
-      "details": "Pentadbir Sistem MTMS telah log keluar daripada sistem."
-    },
-    {
-      "id": "aud_mxderc74_a52ad7",
-      "timestamp": "2026-12-07T15:11:17.632Z",
-      "userId": "usr_admin_primary",
-      "userName": "Pentadbir Sistem MTMS",
-      "role": "Admin",
-      "action": "TOLAK_PERMOHONAN_STAF",
-      "module": "Auth",
-      "details": "Permohonan REG-202612-00116 (Staf Ujian Sementara · PPP / Jururawat) ditolak oleh Pentadbir Sistem MTMS: Ujian pengesahan auto-padam notifikasi"
-    },
-    {
-      "id": "aud_mxderc6i_45cc48",
-      "timestamp": "2026-12-07T15:11:17.610Z",
-      "userId": "usr_admin_primary",
-      "userName": "Pentadbir Sistem MTMS",
-      "role": "Admin",
-      "action": "LOG_MASUK_PELAYAN",
-      "module": "Auth",
-      "details": "Pentadbir Sistem MTMS (Admin) log masuk melalui sesi pelayan berpusat."
-    },
-    {
-      "id": "aud_mxder5j4_385896",
-      "timestamp": "2026-12-07T15:11:08.913Z",
-      "userId": "public_auth",
-      "userName": "Staf Ujian Sementara",
-      "role": "PPP / Jururawat",
-      "action": "PERMOHONAN_DAFTAR_STAF",
-      "module": "Auth",
-      "details": "Permohonan pendaftaran staf baru (REG-202612-00116): Staf Ujian Sementara (teststaf907 · PPP / Jururawat · PPP-99881) dihantar ke Administrator Task."
-    },
-    {
-      "id": "aud_mxder5gl_373eb7",
-      "timestamp": "2026-12-07T15:11:08.901Z",
-      "userId": "usr_admin_primary",
-      "userName": "Pentadbir Sistem MTMS",
-      "role": "Admin",
-      "action": "LOG_MASUK_PELAYAN",
-      "module": "Auth",
-      "details": "Pentadbir Sistem MTMS (Admin) log masuk melalui sesi pelayan berpusat."
-    },
-    {
-      "id": "aud_mxdeqyfn_3e86f8",
-      "timestamp": "2026-12-07T15:10:59.795Z",
-      "userId": "usr_admin_primary",
-      "userName": "Pentadbir Sistem MTMS",
-      "role": "Admin",
-      "action": "LOG_MASUK_PELAYAN",
-      "module": "Auth",
-      "details": "Pentadbir Sistem MTMS (Admin) log masuk melalui sesi pelayan berpusat."
-    },
-    {
-      "id": "aud_mxde11s1",
-      "timestamp": "2026-12-07T14:50:51.073Z",
-      "userId": "usr_admin_primary",
-      "userName": "Pentadbir Sistem MTMS",
-      "role": "Admin",
-      "action": "LOG_KELUAR",
-      "module": "Auth",
-      "details": "Pentadbir Sistem MTMS telah log keluar daripada sistem."
-    },
-    {
-      "id": "aud_mxde11qp_0b395a",
-      "timestamp": "2026-12-07T14:50:51.025Z",
-      "userId": "usr_admin_primary",
-      "userName": "Pentadbir Sistem MTMS",
-      "role": "Admin",
-      "action": "EKSPORT_SANDARAN_SQLITE",
-      "module": "Sistem",
-      "details": "Muat turun manual snapshot pemulihan bencana SQLite3 (mtms-clinic-snapshot-2026-12-07T14-50-51.db) oleh Pentadbir Sistem MTMS."
-    },
-    {
-      "id": "aud_mxde11qb_2903a8",
-      "timestamp": "2026-12-07T14:50:51.011Z",
-      "userId": "usr_admin_primary",
-      "userName": "Pentadbir Sistem MTMS",
-      "role": "Admin",
-      "action": "LOG_MASUK_PELAYAN",
-      "module": "Auth",
-      "details": "Pentadbir Sistem MTMS (Admin) log masuk melalui sesi pelayan berpusat."
-    },
-    {
-      "id": "aud_mxddy53q",
-      "timestamp": "2026-12-07T14:48:35.414Z",
-      "userId": "usr_admin_primary",
-      "userName": "Pentadbir Sistem MTMS",
-      "role": "Admin",
-      "action": "LOG_KELUAR",
-      "module": "Auth",
-      "details": "Pentadbir Sistem MTMS telah log keluar daripada sistem."
-    },
-    {
-      "id": "aud_mxddy52u_57a2cf",
-      "timestamp": "2026-12-07T14:48:35.382Z",
-      "userId": "usr_admin_primary",
-      "userName": "Pentadbir Sistem MTMS",
-      "role": "Admin",
-      "action": "LOG_MASUK_PELAYAN",
-      "module": "Auth",
-      "details": "Pentadbir Sistem MTMS (Admin) log masuk melalui sesi pelayan berpusat."
     },
     {
       "id": "aud_mxdd1cyt_2939d2",

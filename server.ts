@@ -24,6 +24,7 @@ import {
   createManualServerBackup,
   createPersistedAuthSession,
   exportSqliteDatabaseBuffer,
+  exportSqliteZipBuffer,
   getAuthenticatedUserProfile,
   getServerSqliteInfo,
   initializeServerSqlite,
@@ -31,6 +32,7 @@ import {
   readServerBackupFileForDownload,
   readServerDb,
   resolveStaffAccountRequestOnServer,
+  restoreDatabaseFromZipBuffer,
   restoreServerBackupByName,
   restoreSqliteDatabaseFromBuffer,
   revokePersistedAuthSession,
@@ -719,6 +721,42 @@ async function startServer() {
     }
   });
 
+  app.get('/api/db/export-zip', requireAuth, async (req, res) => {
+    const authSession = (
+      req as express.Request & { authSession: AuthSession }
+    ).authSession;
+    if (authSession.role !== 'Admin') {
+      res.status(403).json({
+        error:
+          'Hanya Admin dibenarkan mengeksport arkib sandaran ZIP pangkalan data.',
+      });
+      return;
+    }
+    try {
+      const { buffer, filename, sha256, db, stats } =
+        await exportSqliteZipBuffer(authSession);
+      broadcastDbSync(db, authSession.fullName);
+      res.setHeader('Content-Type', 'application/zip');
+      res.setHeader(
+        'Content-Disposition',
+        `attachment; filename="${filename}"`,
+      );
+      res.setHeader('X-Snapshot-Filename', filename);
+      res.setHeader('X-Snapshot-SHA256', sha256);
+      res.setHeader('X-Snapshot-Patients', String(stats.patientsCount));
+      res.setHeader('X-Snapshot-Dispensing', String(stats.dispensingCount));
+      res.setHeader('Cache-Control', 'no-store');
+      res.send(buffer);
+    } catch (err) {
+      res.status(500).json({
+        error:
+          err instanceof Error
+            ? err.message
+            : 'Gagal mengeksport arkib sandaran ZIP.',
+      });
+    }
+  });
+
   app.get(
     '/api/db/backups/:filename/download',
     requireAuth,
@@ -771,16 +809,31 @@ async function startServer() {
       };
       if (!base64Data || typeof base64Data !== 'string') {
         res.status(400).json({
-          error: 'Data fail SQLite3 (.db) tidak lengkap.',
+          error: 'Data fail SQLite3 (.db / .zip) tidak lengkap.',
         });
         return;
       }
       const buf = Buffer.from(base64Data, 'base64');
-      const restored = await restoreSqliteDatabaseFromBuffer(
-        buf,
-        authSession,
-        filename || 'mtms-clinic.db',
-      );
+      const isZip =
+        (filename && filename.toLowerCase().endsWith('.zip')) ||
+        (buf.length >= 4 &&
+          buf[0] === 0x50 &&
+          buf[1] === 0x4b &&
+          buf[2] === 0x03 &&
+          buf[3] === 0x04);
+
+      const restored = isZip
+        ? await restoreDatabaseFromZipBuffer(
+            buf,
+            authSession,
+            filename || 'mtms-backup.zip',
+          )
+        : await restoreSqliteDatabaseFromBuffer(
+            buf,
+            authSession,
+            filename || 'mtms-clinic.db',
+          );
+
       broadcastDbSync(restored, authSession.fullName);
       res.json({
         ok: true,
@@ -793,6 +846,49 @@ async function startServer() {
           err instanceof Error
             ? err.message
             : 'Gagal memulihkan pangkalan data daripada fail SQLite3.',
+      });
+    }
+  });
+
+  app.post('/api/db/restore-zip', requireAuth, async (req, res) => {
+    const authSession = (
+      req as express.Request & { authSession: AuthSession }
+    ).authSession;
+    if (authSession.role !== 'Admin') {
+      res.status(403).json({
+        error: 'Hanya Admin dibenarkan memulihkan pangkalan data daripada fail ZIP.',
+      });
+      return;
+    }
+    try {
+      const { filename, base64Data } = req.body as {
+        filename?: string;
+        base64Data?: string;
+      };
+      if (!base64Data || typeof base64Data !== 'string') {
+        res.status(400).json({
+          error: 'Data fail arkib ZIP tidak lengkap.',
+        });
+        return;
+      }
+      const buf = Buffer.from(base64Data, 'base64');
+      const restored = await restoreDatabaseFromZipBuffer(
+        buf,
+        authSession,
+        filename || 'mtms-database-backup.zip',
+      );
+      broadcastDbSync(restored, authSession.fullName);
+      res.json({
+        ok: true,
+        db: sanitizeDbForClient(restored),
+        serverRevision: restored.serverRevision || 1,
+      });
+    } catch (err) {
+      res.status(400).json({
+        error:
+          err instanceof Error
+            ? err.message
+            : 'Gagal memulihkan pangkalan data daripada fail arkib ZIP.',
       });
     }
   });

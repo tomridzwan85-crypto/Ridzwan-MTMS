@@ -4,6 +4,8 @@ import { useAppContext } from '../../context/AppContext';
 import { useFacilitySettings } from '../../hooks/useFacilitySettings';
 import { formatMalayDate, getTodayIsoDate } from '../../utils/dateFormatters';
 import type { AppPageId } from '../../types';
+import { OfflineIndicator } from '../common/OfflineIndicator';
+import { PWAInstallButton } from '../common/PWAInstallButton';
 
 const PAGE_META: Record<
   AppPageId,
@@ -110,6 +112,8 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
       </div>
 
       <div className="flex items-center gap-2 shrink-0">
+        <OfflineIndicator />
+        <PWAInstallButton variant="compact" />
         {activePage !== 'reference' && (
           <button
             type="button"

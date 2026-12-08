@@ -2,6 +2,7 @@ import React from 'react';
 import { ShieldAlert } from 'lucide-react';
 import { BackupDataTab } from '../components/settings/BackupDataTab';
 import { FacilityProfileTab } from '../components/settings/FacilityProfileTab';
+import { OfflineReadinessTab } from '../components/settings/OfflineReadinessTab';
 import { SopConfigTab } from '../components/settings/SopConfigTab';
 import { UserManagementTab } from '../components/settings/UserManagementTab';
 import { useAppContext, type SettingsTabId } from '../context/AppContext';
@@ -38,7 +39,7 @@ export const SystemSettingsPage: React.FC = () => {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white p-2">
         {[
-          { id: 'fasiliti', label: 'Profil Fasiliti' },
+          { id: 'fasiliti', label: 'Profil Fasiliti & Pengepala' },
           {
             id: 'staf',
             label:
@@ -47,7 +48,8 @@ export const SystemSettingsPage: React.FC = () => {
                 : 'Staf & Akses',
           },
           { id: 'sop', label: 'Konfigurasi SOP' },
-          { id: 'sandaran', label: 'Sandaran & Integriti' },
+          { id: 'offline', label: 'Kesiapsiagaan Luar Talian (Offline)' },
+          { id: 'sandaran', label: 'Database Backup & Recovery' },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -67,6 +69,7 @@ export const SystemSettingsPage: React.FC = () => {
       {activeTab === 'fasiliti' && <FacilityProfileTab />}
       {activeTab === 'staf' && <UserManagementTab />}
       {activeTab === 'sop' && <SopConfigTab />}
+      {activeTab === 'offline' && <OfflineReadinessTab />}
       {activeTab === 'sandaran' && <BackupDataTab />}
     </div>
   );

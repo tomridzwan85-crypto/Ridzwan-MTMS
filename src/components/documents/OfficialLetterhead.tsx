@@ -56,11 +56,19 @@ export const OfficialLetterhead: React.FC<OfficialLetterheadProps> = ({
                 ({facility.facilityCode})
               </span>
             </h1>
-            <p className="text-[11px] text-slate-700">{facility.address}</p>
             <p className="text-[11px] text-slate-600">
-              Tel: <span className="font-mono-tabular">{facility.phone}</span> ·
-              PKD: {facility.pkdName || '—'} · JKN: {facility.jknName || '—'}
+              Tel: <span className="font-mono-tabular">{facility.phone}</span>
+              {facility.email && (
+                <>
+                  {' '}· Emel: <span className="font-mono-tabular">{facility.email}</span>
+                </>
+              )} · PKD: {facility.pkdName || '—'} · JKN: {facility.jknName || '—'}
             </p>
+            {facility.headOfFacility && (
+              <p className="text-[10px] text-slate-500">
+                Ketua Fasiliti: <span className="font-medium text-slate-700">{facility.headOfFacility}</span>
+              </p>
+            )}
           </div>
         </div>
 

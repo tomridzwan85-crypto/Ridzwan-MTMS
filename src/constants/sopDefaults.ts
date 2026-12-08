@@ -15,8 +15,15 @@ export const DEFAULT_FACILITY_SETTINGS: FacilitySettings = {
   facilityCode: 'KKM-MLK-001',
   address: 'Jalan Tun Sri Lanang, 75100 Melaka',
   phone: '06-282 1400',
+  email: 'kkbmelaka@moh.gov.my',
   pkdName: 'Pejabat Kesihatan Daerah Melaka Tengah',
   jknName: 'Jabatan Kesihatan Negeri Melaka',
+  headOfFacility: 'Dr. Noraini binti Mohd Daud (Pakar Perubatan Keluarga)',
+  supervisingPharmacist: 'Khairul Anwar bin Salleh (Pegawai Farmasi U44)',
+  supervisingMedicalOfficer: 'Dr. Ahmad Zikri bin Razak (Pegawai Perubatan UD52)',
+  officialStampText: 'KLINIK RAWATAN TERAPI GANTIAN METHADONE · KK BANDAR MELAKA',
+  operatingHours: 'Isnin – Ahad: 07:30 PG – 02:00 PTG (Termasuk Hari Kelepasan Am)',
+  emergencyContact: 'Pusat Racun Negara: 1-800-88-8099 / 04-657 0099',
   updatedAt: new Date().toISOString(),
 };
 

@@ -12,7 +12,12 @@ import { createInitialDatabase } from '../services/storageService';
 import type { AppPageId, AuthSession, MtmsDatabase } from '../types';
 
 export type DispensiTabId = 'kaunter' | 'dbb_khas' | 'kelayakan' | 'bypass';
-export type SettingsTabId = 'fasiliti' | 'staf' | 'sop' | 'sandaran';
+export type SettingsTabId =
+  | 'fasiliti'
+  | 'staf'
+  | 'sop'
+  | 'offline'
+  | 'sandaran';
 export type ReferenceTabId = 'workflow' | 'panduan' | 'sop' | 'admin';
 export type ReportTabId =
   | 'harian'

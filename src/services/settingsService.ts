@@ -17,6 +17,15 @@ export function updateFacilitySettings(
     facilityCode: updates.facilityCode.trim(),
     address: updates.address.trim(),
     phone: updates.phone.trim(),
+    email: updates.email?.trim() || undefined,
+    pkdName: updates.pkdName?.trim() || undefined,
+    jknName: updates.jknName?.trim() || undefined,
+    headOfFacility: updates.headOfFacility?.trim() || undefined,
+    supervisingPharmacist: updates.supervisingPharmacist?.trim() || undefined,
+    supervisingMedicalOfficer: updates.supervisingMedicalOfficer?.trim() || undefined,
+    officialStampText: updates.officialStampText?.trim() || undefined,
+    operatingHours: updates.operatingHours?.trim() || undefined,
+    emergencyContact: updates.emergencyContact?.trim() || undefined,
     updatedAt: new Date().toISOString(),
   };
 
